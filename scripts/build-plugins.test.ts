@@ -110,16 +110,23 @@ describe("plugin builds", () => {
     const claude = archive(root, "claude");
     const common = [
       "skills/lifexam-health-record/SKILL.md",
-      "assets/lifexam-icon.png",
-      "assets/lifexam-logo.png",
       "README.md",
       "LICENSE",
     ];
+    const assets = ["assets/lifexam-icon.png", "assets/lifexam-logo.png"];
     expect(entries(chatgpt)).toEqual(
-      [...common, "plugin.json", "mcp.json"].sort(),
+      [...common, ...assets, "plugin.json", "mcp.json"].sort(),
     );
     expect(entries(claude)).toEqual(
-      [...common, ".claude-plugin/plugin.json", ".mcp.json"].sort(),
+      [
+        ...common,
+        ".claude-plugin/icon.png",
+        ".claude-plugin/plugin.json",
+        ".mcp.json",
+      ].sort(),
+    );
+    expect(readEntry(claude, ".claude-plugin/icon.png")).toEqual(
+      fs.readFileSync(path.join(root, sourceDir, "assets/lifexam-logo.png")),
     );
     expect(
       JSON.parse(readEntry(chatgpt, "plugin.json").toString()),
@@ -134,13 +141,9 @@ describe("plugin builds", () => {
       author: manifest.author,
       displayName: "Lifexam EU",
       homepage: manifest.extensions["com.openai"].interface.websiteURL,
-      icon: "./assets/lifexam-logo.png",
-      documentationUrl: manifest.extensions["com.openai"].interface.websiteURL,
-      supportUrl: manifest.extensions["com.openai"].interface.supportURL,
+      icon: "./.claude-plugin/icon.png",
       privacyPolicyUrl:
         manifest.extensions["com.openai"].interface.privacyPolicyURL,
-      termsOfServiceUrl:
-        manifest.extensions["com.openai"].interface.termsOfServiceURL,
     });
     expect(JSON.parse(readEntry(chatgpt, "mcp.json").toString())).toEqual(
       JSON.parse(
@@ -161,7 +164,7 @@ describe("plugin builds", () => {
     expect(readEntry(chatgpt, common[0])).toEqual(
       fs.readFileSync(path.join(root, sourceDir, common[0])),
     );
-    for (const name of [common[1], common[2]])
+    for (const name of assets)
       expect(readEntry(chatgpt, name)).toEqual(
         fs.readFileSync(path.join(root, `${sourceDir}/${name}`)),
       );
@@ -505,13 +508,13 @@ describe("plugin builds", () => {
       png,
     );
     fs.writeFileSync(
-      path.join(root, "claude/lifexam-eu/assets/lifexam-logo.png"),
+      path.join(root, "claude/lifexam-eu/.claude-plugin/icon.png"),
       png,
     );
     runBuild(root);
     expect(runBuild(root, ["--check"])).toContain("up to date");
     expect(
-      readEntry(archive(root, "claude"), "assets/lifexam-logo.png").length,
+      readEntry(archive(root, "claude"), ".claude-plugin/icon.png").length,
     ).toBe(png.length);
   });
 

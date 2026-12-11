@@ -458,10 +458,16 @@ async function createPackages(
   ]);
   for (const name of ["README.md", "LICENSE"])
     common.set(name, await readFile(path.join(PLUGIN_DIR, name)));
+  const assets = new Map<string, Buffer>();
   for (const asset of ASSETS)
-    common.set(asset.dest, await readFile(asset.source));
+    assets.set(asset.dest, await readFile(asset.source));
 
   const iface = manifest.extensions["com.openai"].interface;
+  const logo = assets.get(path.normalize(iface.logo));
+  if (!logo) fail(`interface.logo must name a bundled asset: ${iface.logo}`);
+  // Keep only fields Claude Code and the plugin directory read. Support and
+  // terms links stay in README.md; the directory reads the icon from
+  // .claude-plugin/icon.png and privacyPolicyUrl for the listing.
   const claudeManifest = {
     name: manifest.name,
     displayName: iface.displayName,
@@ -469,15 +475,13 @@ async function createPackages(
     description: manifest.description,
     author: manifest.author,
     homepage: iface.websiteURL,
-    icon: `./${iface.logo}`,
-    documentationUrl: iface.websiteURL,
-    supportUrl: iface.supportURL,
+    icon: "./.claude-plugin/icon.png",
     privacyPolicyUrl: iface.privacyPolicyURL,
-    termsOfServiceUrl: iface.termsOfServiceURL,
   };
   // Grok Build loads this Claude package directly.
   const claudeFiles = new Map([
     ...common,
+    [".claude-plugin/icon.png", logo],
     [".claude-plugin/plugin.json", jsonBytes(claudeManifest)],
     [
       ".mcp.json",
@@ -496,6 +500,7 @@ async function createPackages(
       target: "chatgpt",
       files: new Map([
         ...common,
+        ...assets,
         ["plugin.json", jsonBytes(manifest)],
         ["mcp.json", jsonBytes(mcp)],
       ]),

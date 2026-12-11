@@ -49,14 +49,18 @@ command and `chatgpt-plugin/` source have been replaced by this workflow.
 | Manifest          | Root `plugin.json` (portable Agent Plugins format)   | `.claude-plugin/plugin.json`       |
 | MCP configuration | Root `mcp.json`, transport `streamable-http`         | Root `.mcp.json`, transport `http` |
 | Skill             | `skills/lifexam-health-record/SKILL.md`              | Identical file and path            |
-| Icons             | `assets/lifexam-icon.png`, `assets/lifexam-logo.png` | Identical files and paths          |
+| Icons             | `assets/lifexam-icon.png`, `assets/lifexam-logo.png` | `.claude-plugin/icon.png` (logo)   |
 | Package docs      | Root `README.md` and `LICENSE`                       | Identical files and paths          |
 
 The ChatGPT manifest preserves `extensions.com.openai`, including listing,
 review cases, release notes, and any supplied video URL or country settings.
 The maintained Claude manifest uses the display name `Lifexam EU` and
-retains the `lifexam-eu` identity. Their version, description, author, icon, and
-policy/support links must match the shared source; the builder checks them. OpenAI-specific review
+retains the `lifexam-eu` identity. Its version, description, author, homepage,
+and privacy policy link must match the shared source; the builder checks them.
+It lists only fields Claude Code or the Claude plugin directory reads: the
+directory takes the icon from `.claude-plugin/icon.png` (a copy of the shared
+logo) and `privacyPolicyUrl` for the listing. Support and terms links stay in
+the package README. OpenAI-specific review
 and publication fields stay out of the Claude manifest. Claude release notes
 are entered separately in its publication flow. The shared short description
 is limited to 500 characters for Claude uploads; ChatGPT's longer listing text
@@ -179,7 +183,8 @@ Format references:
 ## Maintaining repository packages
 
 Claude is published from its committed repository folder, which Grok Build also
-loads. Keep its README, license, skill, and icons identical to the shared source.
-Update its `.claude-plugin/plugin.json` manifest for shared metadata/version
-changes and its `.mcp.json` file for endpoint changes. The builder reports stale
-or missing files and leaves that folder unchanged. The ChatGPT folder remains generated.
+loads. Keep its README, license, and skill identical to the shared source, and
+`.claude-plugin/icon.png` identical to `assets/lifexam-logo.png`. Update its
+`.claude-plugin/plugin.json` manifest for shared metadata/version changes and
+its `.mcp.json` file for endpoint changes. The builder reports stale or missing
+files and leaves that folder unchanged. The ChatGPT folder remains generated.

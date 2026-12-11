@@ -7,9 +7,6 @@
     "name": "Lifexam Ltd"
   },
   "homepage": "https://eu.lifexam.com/en",
-  "icon": "./assets/lifexam-logo.png",
-  "documentationUrl": "https://eu.lifexam.com/en",
-  "supportUrl": "https://eu.lifexam.com/en/privacy-policy#15-contact",
-  "privacyPolicyUrl": "https://eu.lifexam.com/en/privacy-policy",
-  "termsOfServiceUrl": "https://eu.lifexam.com/en/terms-and-conditions"
+  "icon": "./.claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://eu.lifexam.com/en/privacy-policy"
 }
