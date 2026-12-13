@@ -132,14 +132,24 @@ describe("plugin builds", () => {
       JSON.parse(readEntry(chatgpt, "plugin.json").toString()),
     ).toMatchObject(sourceManifest(root));
     const manifest = sourceManifest(root);
+    const claudeListing = JSON.parse(
+      fs.readFileSync(
+        path.join(root, sourceDir, "claude-listing.json"),
+        "utf8",
+      ),
+    );
+    expect(claudeListing.displayName).not.toBe(
+      manifest.extensions["com.openai"].interface.displayName,
+    );
+    expect(claudeListing.description).not.toBe(manifest.description);
     expect(
       JSON.parse(readEntry(claude, ".claude-plugin/plugin.json").toString()),
     ).toEqual({
       name: manifest.name,
       version: manifest.version,
-      description: manifest.description,
+      description: claudeListing.description,
       author: manifest.author,
-      displayName: "Lifexam EU",
+      displayName: claudeListing.displayName,
       homepage: manifest.extensions["com.openai"].interface.websiteURL,
       icon: "./.claude-plugin/icon.png",
       privacyPolicyUrl:
@@ -529,17 +539,33 @@ describe("plugin builds", () => {
     expect(sourceManifest(root)).toEqual(before);
   });
 
-  it("rejects descriptions over Claude's upload limit and public app bindings", () => {
+  it("rejects descriptions over the upload limit and public app bindings", () => {
     const root = createFixture();
     updateManifest(root, (manifest) => {
       manifest.description = "x".repeat(501);
     });
-    expectFailure(root, [], "Claude upload limit");
+    expectFailure(root, [], "description must be 1-500 characters");
     updateManifest(root, (manifest) => {
       manifest.description = "Read health records";
       manifest.extensions["com.openai"].apps = "./.app.json";
     });
     expectFailure(root, [], "must not declare apps");
+  });
+
+  it.each([
+    { displayName: "Lifexam", description: "x".repeat(501) },
+    { displayName: "x".repeat(31), description: "Valid description" },
+    { displayName: "Lifexam", description: "Two\nlines" },
+    { displayName: "Lifexam", description: "  " },
+    { displayName: "Lifexam" },
+    { displayName: "Lifexam", description: "Valid", extra: "field" },
+  ])("rejects invalid Claude listing copy %#", (listing) => {
+    const root = createFixture();
+    fs.writeFileSync(
+      path.join(root, sourceDir, "claude-listing.json"),
+      JSON.stringify(listing),
+    );
+    expectFailure(root, [], "claude-listing.json");
   });
 
   it.each([

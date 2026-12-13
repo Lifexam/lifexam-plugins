@@ -155,6 +155,38 @@ async function addListingTranslations(manifest: unknown) {
   openai.publication.translations = translations;
 }
 
+type ClaudeListing = { displayName: string; description: string };
+
+/** Claude's display name and description; ChatGPT keeps the shared ones. */
+async function loadClaudeListing(): Promise<ClaudeListing> {
+  const file = "plugins/lifexam-eu/claude-listing.json";
+  const listing: unknown = JSON.parse(
+    await readFile(path.join(PLUGIN_DIR, "claude-listing.json"), "utf8"),
+  );
+  if (
+    !isRecord(listing) ||
+    Object.keys(listing).sort().join() !== "description,displayName"
+  ) {
+    fail(`${file} must contain only displayName and description`);
+  }
+  for (const [key, max] of [
+    ["displayName", 30],
+    ["description", 500],
+  ] as const) {
+    const value = listing[key];
+    if (
+      !isNonEmptyString(value) ||
+      value.length > max ||
+      /[\u0000-\u001f\u007f]/.test(value)
+    ) {
+      fail(
+        `${file} ${key} must be one nonblank line of at most ${max} characters (Claude upload limit)`,
+      );
+    }
+  }
+  return listing as ClaudeListing;
+}
+
 function validatePluginManifest(
   manifest: unknown,
 ): asserts manifest is PluginManifest {
@@ -174,9 +206,7 @@ function validatePluginManifest(
     !isNonEmptyString(manifest.description) ||
     manifest.description.length > 500
   ) {
-    fail(
-      "plugin.json description must be 1-500 (Claude upload limit) characters",
-    );
+    fail("plugin.json description must be 1-500 characters");
   }
   for (const field of ["skills", "mcpServers", "apps", "interface"]) {
     if (manifest[field] !== undefined)
@@ -452,6 +482,7 @@ async function createPackages(
   manifest: PluginManifest,
   mcp: McpManifest,
   skill: string,
+  claudeListing: ClaudeListing,
 ): Promise<PluginPackage[]> {
   const common = new Map<string, Buffer>([
     ["skills/lifexam-health-record/SKILL.md", Buffer.from(skill)],
@@ -470,9 +501,9 @@ async function createPackages(
   // .claude-plugin/icon.png and privacyPolicyUrl for the listing.
   const claudeManifest = {
     name: manifest.name,
-    displayName: iface.displayName,
+    displayName: claudeListing.displayName,
     version: manifest.version,
-    description: manifest.description,
+    description: claudeListing.description,
     author: manifest.author,
     homepage: iface.websiteURL,
     icon: "./.claude-plugin/icon.png",
@@ -636,7 +667,12 @@ async function main() {
   validateMcpManifest(mcp);
   validateSkill(skill);
   for (const asset of ASSETS) await validatePng(asset.source, asset.size);
-  const packages = await createPackages(manifest, mcp, skill);
+  const packages = await createPackages(
+    manifest,
+    mcp,
+    skill,
+    await loadClaudeListing(),
+  );
   for (const pkg of packages.filter((pkg) => pkg.target !== "chatgpt")) {
     await checkPackageDirectory(pkg);
   }

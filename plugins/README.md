@@ -2,7 +2,8 @@
 
 All three packages use the same source: `lifexam-eu/` for the manifest
 template, MCP configuration, health-record skill, package README and MIT license,
-and `translations.json` for listing copy. Do not edit generated ZIPs. Icons are maintained
+`translations.json` for ChatGPT listing copy, and `claude-listing.json` for the
+Claude display name and description. Do not edit generated ZIPs. Icons are maintained
 in `lifexam-eu/assets/`.
 The existing plugin identity (`lifexam-eu`), version, author, endpoint, and
 read-only behavior are shared by all targets.
@@ -54,17 +55,18 @@ command and `chatgpt-plugin/` source have been replaced by this workflow.
 
 The ChatGPT manifest preserves `extensions.com.openai`, including listing,
 review cases, release notes, and any supplied video URL or country settings.
-The maintained Claude manifest uses the display name `Lifexam EU` and
-retains the `lifexam-eu` identity. Its version, description, author, homepage,
-and privacy policy link must match the shared source; the builder checks them.
+The maintained Claude manifest takes its display name (`Lifexam`) and
+description from `lifexam-eu/claude-listing.json`, so Claude listing copy can
+change without touching the ChatGPT package. It retains the `lifexam-eu`
+identity. Its version, author, homepage, and privacy policy link must match the
+shared manifest; the builder checks every field.
 It lists only fields Claude Code or the Claude plugin directory reads: the
 directory takes the icon from `.claude-plugin/icon.png` (a copy of the shared
 logo) and `privacyPolicyUrl` for the listing. Support and terms links stay in
 the package README. OpenAI-specific review
 and publication fields stay out of the Claude manifest. Claude release notes
-are entered separately in its publication flow. The shared short description
-is limited to 500 characters for Claude uploads; ChatGPT's longer listing text
-remains available under `extensions.com.openai.interface.longDescription`.
+are entered separately in its publication flow. The Claude description is
+limited to 500 characters and the display name to 30, on one line each.
 
 Grok Build loads the Claude package as is.
 [Grok Build documents Claude Code plugin compatibility](https://docs.x.ai/build/features/skills-plugins-marketplaces#claude-code-compatibility),
