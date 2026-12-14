@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "lifexam-eu",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Read-only access to eligible Lifexam EU Profiles and health records, with separate app-sharing consent required. Human Profiles need a known valid age of 16 or older; cats and dogs are eligible. Unknown age or species is blocked. Retrieved data is sent to the connected app provider.",
   "author": {
     "name": "Lifexam Ltd"
@@ -83,7 +83,7 @@
         "demo_recording_url": "https://youtu.be/jMaf2aGDUfA"
       },
       "publication": {
-        "release_notes": "Clarify eligible Profile scope, separate global app-sharing consent, external provider processing and withdrawal controls.",
+        "release_notes": "Maintenance release: align the Claude listing name and links with the Lifexam EU service, and clarify how the skill reads the health timeline, lab markers and other reports. No change to tools, data access or consent.",
         "countries": [
           "AT",
           "BE",

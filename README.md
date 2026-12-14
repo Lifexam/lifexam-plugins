@@ -3,7 +3,7 @@
 Official release packages for the Lifexam EU integrations with Claude and
 ChatGPT. Grok Build loads the Claude package. Both packages provide read-only
 access to eligible Lifexam health records through the same remote MCP server and
-include the same health-record skill. The current package version is **1.0.4**.
+include the same health-record skill. The current package version is **1.0.5**.
 
 ## Packages
 
@@ -93,8 +93,8 @@ Manual runs only verify and do not publish.
 To prepare a new version, for example:
 
 ```sh
-# First update the Claude manifest version to 1.0.5.
-pnpm plugins:build --version 1.0.5 --release-notes "Describe the changes"
+# First update the Claude manifest version to 1.0.6.
+pnpm plugins:build --version 1.0.6 --release-notes "Describe the changes"
 pnpm typecheck
 pnpm lint
 pnpm test
@@ -107,8 +107,8 @@ to publish a GitHub release, create a tag on the verified release commit and pus
 that tag:
 
 ```sh
-git tag -a v1.0.5 -m "Lifexam EU 1.0.5"
-git push origin v1.0.5
+git tag -a v1.0.6 -m "Lifexam EU 1.0.6"
+git push origin v1.0.6
 ```
 
 Never reuse a published version or move its release tag. An existing release is

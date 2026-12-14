@@ -1,4 +1,8 @@
 {
-  "displayName": "Lifexam",
-  "description": "Connect Claude to your Lifexam health record to understand your lab reports and follow your health markers over time, for people and pets. Read-only: Claude can't change your records, and you control sharing in Lifexam. Try asking • Summarize my latest blood test • How has my cholesterol changed this year? • Show my dog's recent results"
+  "displayName": "Lifexam EU",
+  "description": "Connect Claude to your Lifexam EU health record to understand your lab reports and follow your health markers over time, for people and pets. Read-only: Claude can't change your records, and you control sharing in Lifexam. Try asking • Summarize my latest blood test • How has my cholesterol changed this year? • Show my dog's recent results",
+  "homepage": "https://eu.lifexam.com/en",
+  "privacyPolicyUrl": "https://eu.lifexam.com/en/privacy-policy",
+  "supportUrl": "https://eu.lifexam.com/en/privacy-policy#15-contact",
+  "termsOfServiceUrl": "https://eu.lifexam.com/en/terms-and-conditions"
 }

@@ -10,7 +10,8 @@ folders, and release workflow. It builds independently of the Lifexam applicatio
   folder. It generates only `chatgpt/lifexam-eu/` and the ChatGPT release ZIP.
   Do not edit the generated ChatGPT folder independently.
 - Maintain ChatGPT listing copy in all six languages in `translations.json`.
-  The Claude display name and description live in `claude-listing.json`.
+  The Claude display name, description and listing links live in
+  `claude-listing.json`.
 - Preserve the `lifexam-eu` identity, read-only scope, and MCP endpoint unless the
   user requests a coordinated platform migration.
 - Keep real health data, reviewer credentials, tokens, and private keys out of

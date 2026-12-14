@@ -3,7 +3,7 @@
 All three packages use the same source: `lifexam-eu/` for the manifest
 template, MCP configuration, health-record skill, package README and MIT license,
 `translations.json` for ChatGPT listing copy, and `claude-listing.json` for the
-Claude display name and description. Do not edit generated ZIPs. Icons are maintained
+Claude display name, description and listing links. Do not edit generated ZIPs. Icons are maintained
 in `lifexam-eu/assets/`.
 The existing plugin identity (`lifexam-eu`), version, author, endpoint, and
 read-only behavior are shared by all targets.
@@ -33,8 +33,8 @@ validation and its archive passes inspection.
 To prepare another release:
 
 ```sh
-# First update the maintained Claude manifest version to 1.0.4.
-pnpm plugins:build --version 1.0.4 --release-notes "Describe the change"
+# First update the maintained Claude manifest version to 1.0.6.
+pnpm plugins:build --version 1.0.6 --release-notes "Describe the change"
 pnpm plugins:build --out-dir dist/custom-plugins
 pnpm plugins:check --out-dir dist/custom-plugins
 ```
@@ -55,15 +55,15 @@ command and `chatgpt-plugin/` source have been replaced by this workflow.
 
 The ChatGPT manifest preserves `extensions.com.openai`, including listing,
 review cases, release notes, and any supplied video URL or country settings.
-The maintained Claude manifest takes its display name (`Lifexam`) and
-description from `lifexam-eu/claude-listing.json`, so Claude listing copy can
-change without touching the ChatGPT package. It retains the `lifexam-eu`
-identity. Its version, author, homepage, and privacy policy link must match the
-shared manifest; the builder checks every field.
+The maintained Claude manifest takes its display name (`Lifexam EU`), description,
+`homepage`, `privacyPolicyUrl`, `supportUrl` and `termsOfServiceUrl` from
+`lifexam-eu/claude-listing.json`, so the Claude listing can change without
+touching the ChatGPT package. Its links point to the EU service at `eu.lifexam.com`.
+It retains the `lifexam-eu` identity; its version and author must match the
+shared manifest. The builder checks every field.
 It lists only fields Claude Code or the Claude plugin directory reads: the
 directory takes the icon from `.claude-plugin/icon.png` (a copy of the shared
-logo) and `privacyPolicyUrl` for the listing. Support and terms links stay in
-the package README. OpenAI-specific review
+logo) and the listing links from the manifest. OpenAI-specific review
 and publication fields stay out of the Claude manifest. Claude release notes
 are entered separately in its publication flow. The Claude description is
 limited to 500 characters and the display name to 30, on one line each.

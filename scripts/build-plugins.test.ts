@@ -138,9 +138,6 @@ describe("plugin builds", () => {
         "utf8",
       ),
     );
-    expect(claudeListing.displayName).not.toBe(
-      manifest.extensions["com.openai"].interface.displayName,
-    );
     expect(claudeListing.description).not.toBe(manifest.description);
     expect(
       JSON.parse(readEntry(claude, ".claude-plugin/plugin.json").toString()),
@@ -150,10 +147,11 @@ describe("plugin builds", () => {
       description: claudeListing.description,
       author: manifest.author,
       displayName: claudeListing.displayName,
-      homepage: manifest.extensions["com.openai"].interface.websiteURL,
+      homepage: claudeListing.homepage,
       icon: "./.claude-plugin/icon.png",
-      privacyPolicyUrl:
-        manifest.extensions["com.openai"].interface.privacyPolicyURL,
+      privacyPolicyUrl: claudeListing.privacyPolicyUrl,
+      supportUrl: claudeListing.supportUrl,
+      termsOfServiceUrl: claudeListing.termsOfServiceUrl,
     });
     expect(JSON.parse(readEntry(chatgpt, "mcp.json").toString())).toEqual(
       JSON.parse(
@@ -553,18 +551,19 @@ describe("plugin builds", () => {
   });
 
   it.each([
-    { displayName: "Lifexam", description: "x".repeat(501) },
-    { displayName: "x".repeat(31), description: "Valid description" },
-    { displayName: "Lifexam", description: "Two\nlines" },
-    { displayName: "Lifexam", description: "  " },
-    { displayName: "Lifexam" },
-    { displayName: "Lifexam", description: "Valid", extra: "field" },
-  ])("rejects invalid Claude listing copy %#", (listing) => {
+    { description: "x".repeat(501) },
+    { displayName: "x".repeat(31) },
+    { description: "Two\nlines" },
+    { description: "  " },
+    { description: undefined },
+    { extra: "field" },
+    { supportUrl: "http://lifexam.com/en" },
+    { homepage: "not a url" },
+  ])("rejects invalid Claude listing copy %#", (change) => {
     const root = createFixture();
-    fs.writeFileSync(
-      path.join(root, sourceDir, "claude-listing.json"),
-      JSON.stringify(listing),
-    );
+    const file = path.join(root, sourceDir, "claude-listing.json");
+    const listing = JSON.parse(fs.readFileSync(file, "utf8"));
+    fs.writeFileSync(file, JSON.stringify({ ...listing, ...change }));
     expectFailure(root, [], "claude-listing.json");
   });
 

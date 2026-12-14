@@ -155,24 +155,29 @@ async function addListingTranslations(manifest: unknown) {
   openai.publication.translations = translations;
 }
 
-type ClaudeListing = { displayName: string; description: string };
+const CLAUDE_LISTING_TEXT = { displayName: 30, description: 500 } as const;
+const CLAUDE_LISTING_LINKS = [
+  "homepage",
+  "privacyPolicyUrl",
+  "supportUrl",
+  "termsOfServiceUrl",
+] as const;
 
-/** Claude's display name and description; ChatGPT keeps the shared ones. */
+type ClaudeListing = Record<keyof typeof CLAUDE_LISTING_TEXT, string> &
+  Record<(typeof CLAUDE_LISTING_LINKS)[number], string>;
+
+/** Claude's listing name, description and links; ChatGPT keeps the shared ones. */
 async function loadClaudeListing(): Promise<ClaudeListing> {
   const file = "plugins/lifexam-eu/claude-listing.json";
   const listing: unknown = JSON.parse(
     await readFile(path.join(PLUGIN_DIR, "claude-listing.json"), "utf8"),
   );
-  if (
-    !isRecord(listing) ||
-    Object.keys(listing).sort().join() !== "description,displayName"
-  ) {
-    fail(`${file} must contain only displayName and description`);
+  const keys = [...Object.keys(CLAUDE_LISTING_TEXT), ...CLAUDE_LISTING_LINKS];
+  const expected = [...keys].sort().join();
+  if (!isRecord(listing) || Object.keys(listing).sort().join() !== expected) {
+    fail(`${file} must contain only ${keys.join(", ")}`);
   }
-  for (const [key, max] of [
-    ["displayName", 30],
-    ["description", 500],
-  ] as const) {
+  for (const [key, max] of Object.entries(CLAUDE_LISTING_TEXT)) {
     const value = listing[key];
     if (
       !isNonEmptyString(value) ||
@@ -184,6 +189,8 @@ async function loadClaudeListing(): Promise<ClaudeListing> {
       );
     }
   }
+  for (const key of CLAUDE_LISTING_LINKS)
+    assertHttpsUrl(listing[key], `${file} ${key}`);
   return listing as ClaudeListing;
 }
 
@@ -496,18 +503,19 @@ async function createPackages(
   const iface = manifest.extensions["com.openai"].interface;
   const logo = assets.get(path.normalize(iface.logo));
   if (!logo) fail(`interface.logo must name a bundled asset: ${iface.logo}`);
-  // Keep only fields Claude Code and the plugin directory read. Support and
-  // terms links stay in README.md; the directory reads the icon from
-  // .claude-plugin/icon.png and privacyPolicyUrl for the listing.
+  // Keep only fields Claude Code and the plugin directory read. The directory
+  // reads the icon from .claude-plugin/icon.png and the listing links below.
   const claudeManifest = {
     name: manifest.name,
     displayName: claudeListing.displayName,
     version: manifest.version,
     description: claudeListing.description,
     author: manifest.author,
-    homepage: iface.websiteURL,
+    homepage: claudeListing.homepage,
     icon: "./.claude-plugin/icon.png",
-    privacyPolicyUrl: iface.privacyPolicyURL,
+    privacyPolicyUrl: claudeListing.privacyPolicyUrl,
+    supportUrl: claudeListing.supportUrl,
+    termsOfServiceUrl: claudeListing.termsOfServiceUrl,
   };
   // Grok Build loads this Claude package directly.
   const claudeFiles = new Map([

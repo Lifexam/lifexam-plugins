@@ -1,6 +1,6 @@
 ---
 name: lifexam-health-record
-description: Use when a user asks to view or summarize health profiles, diagnostic reports, health markers, marker history, or health concerns stored in their connected Lifexam EU account.
+description: Use when a user asks to view or summarize health profiles, their health timeline, diagnostic reports, health markers, marker history, or health concerns stored in their connected Lifexam EU account.
 ---
 
 # Lifexam EU health record
@@ -31,6 +31,11 @@ Lifexam sharing does not erase copies that provider already received.
 Start by listing profiles, then use only a profile identifier returned for the
 connected account. Treat report, observation, and concern identifiers returned
 by Lifexam as opaque and only reuse them for the same selected profile.
+
+Laboratory results are health markers: list them, then read one marker's
+history. Non-laboratory reports such as imaging, pathology, tracings and visits
+are listed separately; read one report in full when needed. Use the health
+timeline for a dated overview of a profile's reports.
 
 Use Lifexam to retrieve and clearly summarize what the record contains. Keep
 dates, values, units, interpretations, and reference ranges tied to the data
